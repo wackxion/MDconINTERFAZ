@@ -1,0 +1,15 @@
+markitdown[pdf,docx,pptx,xlsx,xls,outlook]
+flask>=3.1
+waitress>=3.0
+pywebview>=6.2
+# OCR de Windows para fotos y PDF escaneados
+pillow
+pillow-heif
+pypdfium2
+winrt-runtime
+winrt-Windows.Foundation
+winrt-Windows.Foundation.Collections
+winrt-Windows.Globalization
+winrt-Windows.Graphics.Imaging
+winrt-Windows.Media.Ocr
+winrt-Windows.Storage.Streams

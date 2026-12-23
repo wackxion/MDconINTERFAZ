@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: Convertir a Markdown</title>
+<link rel="icon" href="icono.png">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .doc { max-width: 800px; margin: 0 auto; padding: 32px 24px 96px; }
+  .doc h1 { font-size: 2rem; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+  .doc h2 { font-size: 1.375rem; font-weight: 600; line-height: 1.3; margin: 56px 0 12px; padding-top: 24px; border-top: 1px solid var(--linea); }
+  .doc h3 { font-size: 1.0625rem; font-weight: 600; margin: 32px 0 6px; }
+  .doc p, .doc ul, .doc ol { margin: 0 0 14px; max-width: 70ch; }
+  .doc li { margin-bottom: 6px; }
+  .doc ul, .doc ol { padding-left: 24px; }
+  .doc .intro { font-size: 1.125rem; color: var(--tenue); margin-top: 12px; }
+  .doc nav { margin-top: 20px; }
+  .doc img { display: block; width: 100%; height: auto; margin: 16px 0 24px; border: 1px solid var(--linea); border-radius: 8px; }
+  .doc code { font: .875em var(--mono); background: var(--resalte); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  .doc pre { font: .8125rem/1.6 var(--mono); background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px; margin: 0 0 16px; overflow-x: auto; }
+  .tabla { overflow-x: auto; margin: 0 0 20px; }
+  .tabla table { border-collapse: collapse; width: 100%; font-size: .9375rem; }
+  .tabla th, .tabla td { text-align: left; vertical-align: top; padding: 9px 16px 9px 0; border-bottom: 1px solid var(--linea); }
+  .tabla th { font-size: .8125rem; color: var(--tenue); }
+</style>
+</head>
+<body>
+<main class="doc">
+
+<h1>Cómo pasar archivos y carpetas a Markdown</h1>
+<p class="intro">Cómo se instala y se usa, qué hacer cuando algo no se convierte y cómo funciona por dentro.</p>
+<nav aria-label="Contenido">
+  <ul>
+    <li><a href="#instalar">Instalar</a></li>
+    <li><a href="#uso">Uso paso a paso</a></li>
+    <li><a href="#ocr">Fotos y PDF escaneados</a></li>
+    <li><a href="#no-convertidos">Qué hacer con lo que no se convirtió</a></li>
+    <li><a href="#procedimientos">Cómo funciona por dentro</a></li>
+    <li><a href="#formatos">Qué se conserva de cada formato</a></li>
+    <li><a href="#mantenimiento">Problemas frecuentes</a></li>
+    <li><a href="#desarrollo">Para quien mantiene la aplicación</a></li>
+  </ul>
+</nav>
+
+<h2 id="instalar">Instalar</h2>
+<p>Hace falta Windows 10 u 11 de 64 bits. No hay que instalar Python ni tener permisos de administrador.</p>
+<ol>
+  <li>Hacé doble clic en <code>Instalador-MDconINTERFAZ</code>.</li>
+  <li>Si aparece “Windows protegió su PC”, es porque el programa no tiene una firma digital paga. Si te lo pasó alguien de confianza, elegí <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>.</li>
+  <li>Seguí los pasos. Al final se abre sola.</li>
+</ol>
+<p>Queda en el menú Inicio como <strong>Convertir a Markdown</strong>. Se desinstala como cualquier programa, desde Configuración, Aplicaciones. Tus resultados no se borran.</p>
+
+<h3>Actualizaciones</h3>
+<p>Cada vez que la abrís, la aplicación verifica si hay una versión nueva. Si la hay, muestra un aviso con el botón <strong>Actualizar</strong>: la descarga, la instala y se vuelve a abrir. No se actualiza sin que vos aceptes. Si no hay internet, funciona igual.</p>
+<p>Para verificarlo solo consulta el número de la última versión en GitHub. No envía tus archivos ni datos tuyos.</p>
+
+<h2 id="uso">Uso paso a paso</h2>
+
+<h3>1. Abrir la aplicación</h3>
+<p>Abrí <strong>Convertir a Markdown</strong> desde el menú Inicio o el escritorio. En unos segundos aparece su ventana. Para salir, cerrala con la cruz. Si hay una conversión en curso, te pregunta antes.</p>
+
+<h3>2. Cargar una carpeta o archivos sueltos</h3>
+<img src="tutorial/1-inicio.png" width="1280" height="620" alt="Pantalla inicial con la zona para arrastrar y los botones Elegir carpeta y Elegir archivos">
+<ul>
+  <li><strong>Elegir carpeta</strong> toma la carpeta con todas sus subcarpetas.</li>
+  <li><strong>Elegir archivos</strong> toma uno o varios archivos sueltos.</li>
+  <li>También podés <strong>arrastrar</strong> carpetas y archivos desde el Explorador.</li>
+</ul>
+<p>Las subcarpetas vacías también se conservan. Tus archivos no salen a internet.</p>
+
+<h3>3. Seguir la conversión</h3>
+<img src="tutorial/2-resultado.png" width="1280" height="800" alt="Resultado con el árbol original a la izquierda, los .md a la derecha y el estado de cada archivo">
+<p>A la izquierda está tu carpeta original y al lado, la copia en Markdown. La última columna dice cómo le fue a cada archivo. Con <strong>Detener</strong> se cortan los que faltan y se conservan los ya convertidos.</p>
+
+<h3>4. Revisar un archivo</h3>
+<img src="tutorial/3-vista.png" width="1280" height="800" alt="Vista previa del contenido Markdown de una planilla al costado del árbol">
+<p>Hacé clic en cualquier archivo convertido para ver su contenido, copiarlo o descargarlo solo.</p>
+
+<h3>5. Usar el resultado</h3>
+<ul>
+  <li><strong>Abrir carpeta</strong> muestra el resultado en el Explorador. Ya está guardado en Descargas, dentro de <code>Convertidos a Markdown</code>, con el mismo nombre que tu carpeta.</li>
+  <li><strong>Descargar ZIP</strong> arma un solo archivo comprimido, con las subcarpetas incluidas.</li>
+</ul>
+<p>Tus archivos originales no se modifican. Si convertís dos veces la misma carpeta, la segunda queda como <code>Nombre (2)</code> y no pisa la primera.</p>
+
+<h3>Cómo quedan los nombres</h3>
+<div class="tabla"><table>
+  <thead><tr><th>Original</th><th>Resultado</th><th>Por qué</th></tr></thead>
+  <tbody>
+    <tr><td><code>acta.docx</code></td><td><code>acta.md</code></td><td>Caso normal</td></tr>
+    <tr><td><code>informe.pdf</code> e <code>informe.docx</code> en la misma carpeta</td><td><code>informe.pdf.md</code> e <code>informe.docx.md</code></td><td>Si no, los dos serían <code>informe.md</code> y uno pisaría al otro</td></tr>
+    <tr><td><code>notas.md</code></td><td><code>notas.md</code></td><td>Ya era Markdown: se copia igual</td></tr>
+    <tr><td><code>adjuntos.zip</code></td><td><code>adjuntos.md</code></td><td>Todo el contenido va a un solo archivo. Para conservar sus carpetas, descomprimilo antes. Lo que no se pueda leer dentro del ZIP no se informa</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="ocr">Fotos y PDF escaneados</h2>
+<p>Una foto o una hoja escaneada es una imagen: no tiene texto adentro. La aplicación lo reconoce con el lector de Windows (OCR), sin mandar nada a internet. No tenés que activar nada: detecta sola qué archivos y qué páginas lo necesitan.</p>
+<ul>
+  <li><strong>Cómo reconocerlos.</strong> En la columna Estado dicen <strong>Leído con OCR</strong>. En el .md, cada página o imagen leída así empieza con una marca, por ejemplo <code>&lt;!-- Página 2 leída con OCR: puede tener errores --&gt;</code>.</li>
+  <li><strong>Revisalos siempre.</strong> El OCR puede cambiar un 8 por una letra o saltearse un dato, y no avisa. Controlá importes, CUIT, lotes, fechas y nombres contra el original.</li>
+  <li><strong>Escaneá con buena calidad.</strong> Probado con hojas de ejemplo nítidas, de 150 puntos por pulgada (ppp) o más, leyó bien entre 96 y 99,5 de cada 100 palabras y números. Con 100 ppp llegó a bajar a 65. Lo ideal es escanear a 200 o 300 ppp.</li>
+  <li><strong>Hojas giradas o torcidas.</strong> Las endereza antes de leer.</li>
+  <li><strong>Tablas.</strong> Intenta armarlas en columnas. Si la tabla es compleja, puede quedar alguna celda corrida.</li>
+</ul>
+<p>No lee letra manuscrita de forma confiable, ni las imágenes pegadas dentro de un Word, un PowerPoint o una página de PDF que ya tiene texto.</p>
+
+<h2 id="no-convertidos">Qué hacer con lo que no se convirtió</h2>
+<p>Cada archivo que falla muestra el motivo en pantalla. La misma lista queda en <code>_NO_CONVERTIDOS.md</code>, dentro de la carpeta de resultado. No se crea un .md vacío para esos archivos: si ves un .md, tiene contenido.</p>
+<div class="tabla"><table>
+  <thead><tr><th>Caso</th><th>Solución</th></tr></thead>
+  <tbody>
+    <tr><td>Word, PowerPoint o Excel en formato viejo o de otro programa (<code>.doc</code>, <code>.rtf</code>, <code>.odt</code>, <code>.ppt</code>, <code>.ods</code>)</td><td>Abrilo y usá Guardar como <code>.docx</code>, <code>.pptx</code> o <code>.xlsx</code></td></tr>
+    <tr><td>No se encontró texto, tampoco con OCR</td><td>La imagen no tiene texto o no se distingue. Si debería tenerlo, escaneala de nuevo con más resolución</td></tr>
+    <tr><td>Windows no tiene instalado el lector de texto (OCR)</td><td>Seguí los pasos de <a href="#instalar-ocr">Instalar el OCR en español</a></td></tr>
+    <tr><td>Fotos <code>.heic</code> de iPhone</td><td>Abrilas con Fotos, de Windows, y guardalas como <code>.jpg</code></td></tr>
+    <tr><td>Protegido con contraseña</td><td>Guardá una copia sin contraseña</td></tr>
+    <tr><td>Audio o video</td><td>Esta aplicación no transcribe. MarkItDown puede hacerlo, pero manda el audio a un servicio de Google, por eso no está activado</td></tr>
+    <tr><td>No se pudo leer</td><td>Cerrá el programa que lo tenga abierto. Si la ruta es muy larga, usá <strong>Elegir carpeta</strong> en vez de arrastrarla</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="procedimientos">Cómo funciona por dentro</h2>
+<p>La aplicación tiene dos partes que corren en tu computadora: la página que ves en la ventana y un programa en Python que hace el trabajo. <a href="https://github.com/microsoft/markitdown" target="_blank" rel="noopener">MarkItDown</a>, de Microsoft, es la biblioteca que convierte cada archivo.</p>
+<ol>
+  <li><strong>Lectura de la carpeta.</strong> La aplicación recorre lo que elegiste y arma la lista de rutas, por ejemplo <code>Informes/2025/acta.docx</code>.</li>
+  <li><strong>Creación de la copia.</strong> El programa crea la misma estructura de subcarpetas en la carpeta de resultados y decide el nombre de cada .md. Descarta archivos internos de Windows, como <code>Thumbs.db</code>.</li>
+  <li><strong>Copia temporal.</strong> Los archivos se procesan de a varios a la vez, hasta cuatro según tu procesador. Se trabaja sobre una copia temporal de cada uno, nunca sobre el original.</li>
+  <li><strong>Conversión.</strong> MarkItDown identifica el formato por la extensión y el contenido, y aplica el conversor que corresponde. Si es una imagen o una página sin texto, usa el OCR. Esto ocurre en procesos separados: si un archivo dañado se cuelga, los demás siguen. Cada archivo tiene un máximo de 15 minutos.</li>
+  <li><strong>Guardado.</strong> El texto se escribe en su subcarpeta y se borra el temporal.</li>
+  <li><strong>Cierre.</strong> Si algo falló, se escribe <code>_NO_CONVERTIDOS.md</code>.</li>
+</ol>
+
+<h3>Ajustes que se sumaron a MarkItDown</h3>
+<ul>
+  <li><strong>OCR.</strong> MarkItDown no lee imágenes por su cuenta. Se le conectó el lector de Windows, que además gira, endereza y ajusta el tamaño de cada hoja antes de leerla.</li>
+  <li><strong>CSV de Excel en español.</strong> MarkItDown solo entiende la coma como separador. Acá se reconoce también el punto y coma, para que <code>1.500,50</code> no se parta en dos columnas.</li>
+  <li><strong>Acentos.</strong> Los textos viejos de Windows se leen con su codificación correcta, para que “Año” no salga “Ańo”.</li>
+  <li><strong>Archivos dañados.</strong> MarkItDown a veces devuelve los códigos internos del archivo como si fueran texto. Acá se detecta y se informa como error.</li>
+  <li><strong>Documentos largos.</strong> Se ampliaron los límites de tamaño que trae de fábrica.</li>
+</ul>
+
+<h2 id="formatos">Qué se conserva de cada formato</h2>
+<p>Markdown es texto con marcas simples. Se conserva el contenido y su organización, pero no los colores, las tipografías ni el diseño de página.</p>
+<div class="tabla"><table>
+  <thead><tr><th>Formato</th><th>Qué obtenés</th></tr></thead>
+  <tbody>
+    <tr><td>Word</td><td>Títulos, listas, tablas, negritas y enlaces</td></tr>
+    <tr><td>PDF</td><td>El texto y las tablas que se puedan reconocer. Los títulos salen como texto común, porque el PDF no los distingue</td></tr>
+    <tr><td>Fotos y escaneos</td><td>El texto en renglones y las tablas simples, leídos con OCR</td></tr>
+    <tr><td>Excel</td><td>Una tabla por cada hoja, con los valores y no las fórmulas</td></tr>
+    <tr><td>PowerPoint</td><td>El texto de cada diapositiva, en orden</td></tr>
+    <tr><td>CSV</td><td>Una tabla</td></tr>
+    <tr><td>HTML y EPUB</td><td>Títulos, texto, enlaces y tablas</td></tr>
+    <tr><td>Outlook (.msg)</td><td>Remitente, destinatario, asunto y mensaje</td></tr>
+    <tr><td>Texto, código, JSON y XML</td><td>El mismo contenido, sin cambios de formato</td></tr>
+  </tbody>
+</table></div>
+<p>Conviene revisar los PDF con tablas complejas o texto en columnas: son los que más pueden salir desordenados.</p>
+
+<h2 id="mantenimiento">Problemas frecuentes</h2>
+<h3>Se abre en el navegador en vez de su ventana</h3>
+<p>A ese Windows le falta WebView2, el componente de Microsoft que dibuja la ventana. La aplicación funciona igual. Para tener la ventana, instalalo desde la <a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener">página de WebView2</a> (Evergreen Bootstrapper).</p>
+<h3>Dice que la aplicación está cerrada</h3>
+<p>Volvé a abrirla desde el menú Inicio y cargá los archivos otra vez. Lo ya convertido sigue en tu carpeta de resultados.</p>
+<h3>No se abre</h3>
+<p>Mirá si el antivirus la bloqueó y permitila. Los detalles del error quedan en este archivo; pegá la ruta en el Explorador para abrirlo:</p>
+<pre>%LOCALAPPDATA%\MDconINTERFAZ\registro.txt</pre>
+<h3 id="instalar-ocr">Instalar el OCR en español</h3>
+<p>Solo hace falta si la aplicación te avisa que falta. Abrí PowerShell como administrador y ejecutá:</p>
+<pre>Get-WindowsCapability -Online -Name "Language.OCR*es-MX*" | Add-WindowsCapability -Online</pre>
+<p>Después cerrá la aplicación y volvé a abrirla.</p>
+
+<h2 id="desarrollo">Para quien mantiene la aplicación</h2>
+<p>Esta parte es para trabajar con la carpeta del proyecto. Ahí la aplicación se abre con <code>Iniciar.bat</code> y guarda los resultados en <code>Convertidos</code>.</p>
+<h3>Publicar una versión nueva</h3>
+<ol>
+  <li>En <code>version.py</code>, subí <code>VERSION</code> (por ejemplo, de 1.1.0 a 1.2.0) y contá el cambio en <code>NOVEDADES</code>.</li>
+  <li>Abrí <code>instalador\Crear instalador.bat</code>. Deja dos archivos en <code>instalador\salida</code>.</li>
+  <li>En GitHub, creá una publicación (Release) con la etiqueta <code>v1.2.0</code> y adjuntá los dos: el instalador y <code>version.json</code>.</li>
+</ol>
+<p>La etiqueta tiene que ser la letra v y el número exacto. Desde ese momento, todos los que abran la aplicación ven el aviso.</p>
+<h3>Actualizar MarkItDown</h3>
+<p>Abrí una terminal en la carpeta del proyecto, ejecutá esto, probá la aplicación y publicá una versión nueva:</p>
+<pre>.\.venv\Scripts\python.exe -m pip install --upgrade markitdown</pre>
+<h3>Para qué sirve cada archivo</h3>
+<div class="tabla"><table>
+  <tbody>
+    <tr><td><code>Iniciar.bat</code></td><td>Instala lo necesario la primera vez y abre la aplicación. Necesita Python 3.10 o posterior</td></tr>
+    <tr><td><code>iniciar.py</code></td><td>Arranca el programa y evita que se abra dos veces</td></tr>
+    <tr><td><code>ventana.py</code></td><td>Muestra la ventana y el selector de carpetas</td></tr>
+    <tr><td><code>app.py</code></td><td>Recibe los archivos, arma las carpetas, los nombres, el ZIP y el informe</td></tr>
+    <tr><td><code>convertidor.py</code></td><td>Convierte un archivo con MarkItDown y traduce los errores a mensajes claros</td></tr>
+    <tr><td><code>ocr.py</code></td><td>Lee fotos y páginas escaneadas, y rearma los renglones y las tablas</td></tr>
+    <tr><td><code>actualizaciones.py</code></td><td>Verifica si hay una versión nueva, la descarga y la instala</td></tr>
+    <tr><td><code>version.py</code></td><td>Número de versión y dirección donde se publican</td></tr>
+    <tr><td><code>static</code></td><td>La página, el ícono y este tutorial</td></tr>
+    <tr><td><code>instalador</code></td><td>Lo que hace falta para crear el instalador</td></tr>
+    <tr><td><code>.venv</code></td><td>Python y MarkItDown aislados del resto de tu computadora</td></tr>
+  </tbody>
+</table></div>
+
+</main>
+</body>
+</html>

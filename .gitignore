@@ -1,0 +1,9 @@
+.venv/
+.claude/
+__pycache__/
+# Resultados de cada uno: nunca se publican
+Convertidos/
+# Se vuelven a generar con "Crear instalador.bat"
+instalador/build/
+instalador/herramientas/
+instalador/salida/

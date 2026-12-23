@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convertir a Markdown</title>
+<link rel="icon" href="/static/icono.png">
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <h1><img src="/static/icono.png" width="28" height="28" alt="">Convertir a Markdown</h1>
+  <div class="cabecera-derecha">
+    <span id="version"></span>
+    <a href="/static/tutorial.html" target="_blank" rel="noopener">Tutorial</a>
+    <button type="button" id="salir" hidden>Cerrar aplicación</button>
+  </div>
+</header>
+
+<main>
+  <p id="aviso" class="aviso" role="alert" hidden></p>
+
+  <section id="actualizacion" class="novedad" aria-live="polite" hidden>
+    <div>
+      <p id="act-titulo" class="novedad-titulo"></p>
+      <p id="act-detalle"></p>
+    </div>
+    <div class="botones">
+      <button type="button" id="actualizar" class="principal">Actualizar</button>
+      <button type="button" id="despues">Ahora no</button>
+    </div>
+    <progress id="act-progreso" max="1" value="0" aria-label="Avance de la descarga" hidden></progress>
+  </section>
+
+  <section id="falta-ocr" class="novedad" hidden>
+    <div>
+      <p class="novedad-titulo">A Windows le falta el OCR en español</p>
+      <p id="falta-ocr-detalle"></p>
+    </div>
+    <a class="boton" href="/static/tutorial.html#instalar-ocr" target="_blank" rel="noopener">Cómo instalarlo</a>
+  </section>
+
+  <section id="inicio">
+    <div id="zona" class="zona">
+      <p class="zona-titulo">Arrastrá archivos o carpetas acá</p>
+      <p class="zona-detalle">Las carpetas vuelven con las mismas subcarpetas y cada archivo pasado a .md</p>
+      <div class="botones">
+        <button type="button" id="elegir-carpeta" class="principal">Elegir carpeta</button>
+        <button type="button" id="elegir-archivos">Elegir archivos</button>
+      </div>
+      <input type="file" id="entrada-carpeta" webkitdirectory multiple hidden>
+      <input type="file" id="entrada-archivos" multiple hidden>
+    </div>
+    <dl class="formatos">
+      <div><dt>Se convierten</dt><dd>PDF, Word (.docx), Excel (.xlsx, .xls), PowerPoint (.pptx), HTML, CSV, JSON, XML, EPUB, correos de Outlook (.msg), ZIP, texto y código. Las fotos y los PDF escaneados se leen con OCR</dd></div>
+      <div><dt>No se convierten</dt><dd>Audio, video y los formatos viejos .doc, .ppt y .rtf. Quedan listados aparte con el motivo</dd></div>
+    </dl>
+  </section>
+
+  <section id="trabajo" hidden>
+    <div class="resumen">
+      <div class="resumen-texto">
+        <h2 id="nombre"></h2>
+        <p id="estado" role="status"></p>
+        <p id="ruta" class="ruta" hidden></p>
+        <p id="nota-ocr" class="nota" hidden>El OCR puede equivocarse. Revisá los números, las fechas y los nombres antes de usarlos.</p>
+      </div>
+      <div class="botones">
+        <button type="button" id="detener">Detener</button>
+        <button type="button" id="abrir" class="principal" hidden>Abrir carpeta</button>
+        <button type="button" id="zip" hidden>Descargar ZIP</button>
+        <button type="button" id="nueva" hidden>Nueva conversión</button>
+      </div>
+      <progress id="progreso" max="1" value="0" aria-label="Progreso de la conversión"></progress>
+    </div>
+
+    <label id="filtro" class="filtro" hidden><input type="checkbox" id="solo-problemas"> Ver solo los que no se convirtieron</label>
+
+    <div class="paneles">
+      <div class="arbol">
+        <div class="fila encabezado"><span>Original</span><span>Markdown</span><span>Estado</span></div>
+        <div id="arbol"></div>
+      </div>
+      <aside id="vista" class="vista" hidden aria-label="Vista previa">
+        <div class="vista-cabecera">
+          <h3 id="vista-nombre"></h3>
+          <div class="botones">
+            <button type="button" id="copiar">Copiar</button>
+            <a id="bajar" class="boton" download>Descargar</a>
+            <button type="button" id="cerrar-vista">Cerrar</button>
+          </div>
+        </div>
+        <pre id="vista-texto" tabindex="0"></pre>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
