@@ -14,6 +14,7 @@ const MAX_VISTA = 200_000;
 const CERRADA = "La aplicación está cerrada. Volvé a abrirla.";
 
 let enVentana = false; // o en el navegador, si a Windows le falta WebView2
+let cargados = []; // lo que espera el botón Iniciar: { clave, nombre, esCarpeta, archivos, carpetas }
 let trabajo = null; // { id, nombre, archivos, filas, conteo, hechos, detener, enCurso }
 
 /* ---------- Comunicación con el servidor local ---------- */
@@ -43,7 +44,17 @@ function avisar(texto) {
   $("aviso").hidden = !texto;
 }
 
-/* ---------- Juntar los archivos elegidos ---------- */
+/* ---------- Leer lo elegido ---------- */
+
+// Para reconocer si lo mismo se carga dos veces.
+const huella = (nombre, archivos) =>
+  [
+    nombre,
+    archivos.length,
+    archivos.reduce((suma, a) => suma + a.archivo.size, 0),
+    archivos.reduce((ultima, a) => Math.max(ultima, a.archivo.lastModified), 0),
+  ].join("|");
+
 
 const archivoDe = (entrada) => new Promise((ok, mal) => entrada.file(ok, mal));
 
@@ -72,9 +83,14 @@ async function recorrer(entrada, lista) {
 async function desdeArrastre(transferencia) {
   // Las entradas se piden todas antes del primer await: después el navegador las borra.
   const entradas = [...transferencia.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
-  const lista = { archivos: [], carpetas: [] };
-  for (const entrada of entradas) await recorrer(entrada, lista);
-  return lista;
+  const elegidos = [];
+  for (const entrada of entradas) {
+    const lista = { archivos: [], carpetas: [] };
+    await recorrer(entrada, lista);
+    const { name: nombre, isDirectory: esCarpeta } = entrada;
+    elegidos.push({ clave: huella(nombre, lista.archivos), nombre, esCarpeta, ...lista });
+  }
+  return elegidos;
 }
 
 function desdeSelector(entrada) {
@@ -82,8 +98,13 @@ function desdeSelector(entrada) {
     ruta: archivo.webkitRelativePath || archivo.name,
     archivo,
   }));
+  const esCarpeta = entrada.webkitdirectory;
   entrada.value = "";
-  return { archivos, carpetas: [] };
+  const grupos = esCarpeta ? [archivos] : archivos.map((a) => [a]);
+  return grupos.map((grupo) => {
+    const nombre = grupo[0]?.ruta.split("/")[0] ?? "";
+    return { clave: huella(nombre, grupo), nombre, esCarpeta, archivos: grupo, carpetas: [] };
+  });
 }
 
 /* En la ventana propia, la carpeta se elige con el selector de Windows y el programa la
@@ -93,33 +114,118 @@ async function elegirCarpeta() {
     $("entrada-carpeta").click();
     return;
   }
+  await ocupar(async () => {
+    let elegida;
+    try {
+      elegida = await (await api("/api/elegir-carpeta", { method: "POST" })).json();
+    } catch (error) {
+      avisar((await servidorVivo()) ? error.message : CERRADA);
+      return;
+    }
+    const { id, ruta: clave, archivos: rutas, carpetas, ilegibles } = elegida;
+    if (!id) return;
+    const nombre = [...rutas, ...carpetas][0]?.split("/")[0] ?? "";
+    const archivos = rutas.map((ruta, fuente) => ({ ruta, elegida: id, fuente }));
+    cargar([{ clave, nombre, esCarpeta: true, archivos, carpetas }]);
+    if (ilegibles.length) avisar(`Windows no dejó abrir estas carpetas: ${ilegibles.join(", ")}. El resto se carga igual.`);
+  });
+}
+
+/* ---------- Lista de lo cargado ---------- */
+
+/* Mientras se lee algo o arranca la conversión, no se puede tocar la lista. */
+async function ocupar(tarea) {
+  if ($("inicio").inert) return; // un segundo clic antes de que termine el primero
+  const foco = document.activeElement;
   avisar("");
-  $("elegir-carpeta").disabled = $("elegir-archivos").disabled = true;
-  let elegida;
+  $("inicio").inert = true;
+  $("zona-titulo").textContent = "Cargando…";
   try {
-    elegida = await (await api("/api/elegir-carpeta", { method: "POST" })).json();
-  } catch (error) {
-    avisar((await servidorVivo()) ? error.message : CERRADA);
-    return;
+    await tarea();
   } finally {
-    $("elegir-carpeta").disabled = $("elegir-archivos").disabled = false;
+    $("inicio").inert = false;
+    dibujarCarga();
+    foco?.focus();
   }
-  if (!elegida.id) return;
-  const { id, archivos, carpetas, ilegibles } = elegida;
-  const conversion = convertir({ archivos: archivos.map((ruta) => ({ ruta })), carpetas, elegida: id });
-  if (ilegibles.length) avisar(`Windows no dejó abrir estas carpetas: ${ilegibles.join(", ")}. El resto se convierte igual.`);
-  await conversion;
+}
+
+function cargar(elegidos) {
+  if (!elegidos.some((e) => e.archivos.length)) {
+    avisar("No hay archivos para convertir: lo que elegiste está vacío.");
+    return;
+  }
+  const repetidos = [];
+  for (const elegido of elegidos) {
+    if (cargados.some((c) => c.clave === elegido.clave)) repetidos.push(elegido.nombre);
+    else cargados.push(elegido.esCarpeta ? conNombreLibre(elegido) : elegido);
+  }
+  if (repetidos.length) avisar(`Ya estaba en la lista: ${repetidos.join(", ")}.`);
+}
+
+/* Dos carpetas distintas que se llaman igual no se mezclan: la segunda pasa a "Nombre (2)". */
+function conNombreLibre(carpeta) {
+  const usados = new Set(cargados.filter((c) => c.esCarpeta).map((c) => c.nombre.toLowerCase()));
+  let nombre = carpeta.nombre;
+  for (let n = 2; usados.has(nombre.toLowerCase()); n++) nombre = `${carpeta.nombre} (${n})`;
+  const mudar = (ruta) => nombre + ruta.slice(carpeta.nombre.length);
+  return {
+    ...carpeta,
+    nombre,
+    archivos: carpeta.archivos.map((a) => ({ ...a, ruta: mudar(a.ruta) })),
+    carpetas: carpeta.carpetas.map(mudar),
+  };
+}
+
+function dibujarCarga() {
+  const total = cargados.reduce((suma, c) => suma + c.archivos.length, 0);
+  const hay = cargados.length > 0;
+  $("zona-titulo").textContent = hay ? "Arrastrá más archivos o carpetas" : "Arrastrá archivos o carpetas acá";
+  $("zona").classList.toggle("compacta", hay);
+  $("elegir-carpeta").classList.toggle("principal", !hay);
+  $("formatos").hidden = hay;
+  $("carga").hidden = !hay;
+  $("iniciar").disabled = !total;
+  $("carga-titulo").textContent = plural(total, "archivo listo para convertir", "archivos listos para convertir");
+  $("cargados").replaceChildren(
+    ...cargados.map((cargado) => {
+      const fila = document.createElement("li");
+      const cuantos = cargado.archivos.length;
+      const detalle = !cargado.esCarpeta
+        ? "Archivo"
+        : cuantos ? `Carpeta, ${plural(cuantos, "archivo", "archivos")}` : "Carpeta vacía";
+      const quitar = elemento("button", "", "Quitar");
+      quitar.type = "button";
+      quitar.setAttribute("aria-label", `Quitar ${cargado.nombre}`);
+      quitar.addEventListener("click", () => {
+        const lugar = cargados.indexOf(cargado);
+        cargados.splice(lugar, 1);
+        dibujarCarga();
+        const botones = $("cargados").querySelectorAll("button");
+        (botones[Math.min(lugar, botones.length - 1)] ?? $("elegir-carpeta")).focus();
+      });
+      fila.append(elemento("span", "", cargado.nombre), elemento("span", "detalle", detalle), quitar);
+      return fila;
+    }),
+  );
 }
 
 /* ---------- Conversión ---------- */
 
-async function convertir(lista) {
-  avisar("");
-  if (!lista.archivos.length) {
-    avisar("No hay archivos para convertir: lo que elegiste está vacío.");
-    return;
-  }
+async function iniciar() {
+  let conversion;
+  await ocupar(async () => {
+    const lista = {
+      archivos: cargados.flatMap((c) => c.archivos),
+      carpetas: cargados.flatMap((c) => c.carpetas),
+    };
+    if (!(await crearTrabajo(lista))) return; // la lista queda para probar de nuevo
+    cargados = [];
+    conversion = convertir(lista.archivos);
+  });
+  await conversion;
+}
 
+async function crearTrabajo(lista) {
   let datos;
   try {
     const respuesta = await api("/api/trabajos", {
@@ -130,7 +236,7 @@ async function convertir(lista) {
     datos = await respuesta.json();
   } catch (error) {
     avisar((await servidorVivo()) ? error.message : CERRADA);
-    return;
+    return false;
   }
 
   trabajo = {
@@ -143,7 +249,10 @@ async function convertir(lista) {
     enCurso: true,
   };
   mostrarTrabajo();
+  return true;
+}
 
+async function convertir(archivos) {
   const cola = [...trabajo.archivos];
   const atender = async () => {
     while (cola.length) {
@@ -154,11 +263,12 @@ async function convertir(lista) {
       }
       marcar(item, "convirtiendo");
       try {
-        const delDisco = lista.elegida ? `?elegida=${lista.elegida}&fuente=${item.fuente}` : "";
+        const { archivo, elegida, fuente } = archivos[item.fuente];
+        const delDisco = elegida ? `?elegida=${elegida}&fuente=${fuente}` : "";
         const respuesta = await api(`/api/trabajos/${trabajo.id}/archivos/${item.i}${delDisco}`, {
           method: "PUT",
           headers: { "Content-Type": "application/octet-stream" },
-          body: lista.archivos[item.fuente].archivo,
+          body: archivo,
         });
         const resultado = await respuesta.json();
         marcar(item, resultado.estado, resultado.mensaje);
@@ -443,6 +553,21 @@ function mostrarActualizacion(datos, version, instalada) {
   }
 }
 
+/* ---------- Modo claro u oscuro ---------- */
+
+// Mientras no se elija uno, manda el de Windows: es lo que trae escrito `media` en el HTML.
+const enOscuro = () => matchMedia($("oscuro").media).matches;
+const rotularTema = () => ($("tema").textContent = enOscuro() ? "Modo claro" : "Modo oscuro");
+
+$("tema").addEventListener("click", () => {
+  const tema = enOscuro() ? "claro" : "oscuro";
+  $("oscuro").media = tema === "oscuro" ? "all" : "not all";
+  rotularTema();
+  api(`/api/tema/${tema}`, { method: "POST" }).catch(() => {}); // si no se guarda, vale hasta cerrar
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rotularTema);
+rotularTema();
+
 /* ---------- Eventos ---------- */
 
 $("despues").addEventListener("click", () => {
@@ -465,10 +590,21 @@ verEstado().catch(() => {});
 $("elegir-carpeta").addEventListener("click", elegirCarpeta);
 $("elegir-archivos").addEventListener("click", () => $("entrada-archivos").click());
 for (const id of ["entrada-carpeta", "entrada-archivos"]) {
-  $(id).addEventListener("change", (e) => convertir(desdeSelector(e.target)));
+  $(id).addEventListener("change", (e) => {
+    avisar("");
+    cargar(desdeSelector(e.target));
+    dibujarCarga();
+  });
 }
+$("iniciar").addEventListener("click", iniciar);
+$("vaciar").addEventListener("click", () => {
+  avisar("");
+  cargados = [];
+  dibujarCarga();
+  $("elegir-carpeta").focus();
+});
 
-const puedeSoltar = () => !$("inicio").hidden;
+const puedeSoltar = () => !$("inicio").hidden && !$("inicio").inert;
 addEventListener("dragover", (e) => {
   e.preventDefault();
   e.dataTransfer.dropEffect = puedeSoltar() ? "copy" : "none";
@@ -480,12 +616,14 @@ addEventListener("dragleave", (e) => {
 addEventListener("drop", async (e) => {
   e.preventDefault();
   $("zona").classList.remove("encima");
-  if (!puedeSoltar()) return;
-  try {
-    await convertir(await desdeArrastre(e.dataTransfer));
-  } catch {
-    avisar("No se pudo leer lo que arrastraste. Probá con el botón Elegir carpeta.");
-  }
+  if (!puedeSoltar() || !e.dataTransfer.types.includes("Files")) return;
+  await ocupar(async () => {
+    try {
+      cargar(await desdeArrastre(e.dataTransfer));
+    } catch {
+      avisar("No se pudo leer lo que arrastraste. Probá con el botón Elegir carpeta.");
+    }
+  });
 });
 
 $("detener").addEventListener("click", () => {

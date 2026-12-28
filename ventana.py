@@ -1,10 +1,10 @@
 """La ventana propia de la aplicación. Muestra la página con WebView2, que ya trae Windows."""
 
 import ctypes
-import logging
 import winreg
 from pathlib import Path
 
+import tema
 from version import CARPETA_DATOS, TITULO
 
 ICONO = Path(__file__).resolve().parent / "static" / "icono.ico"
@@ -45,6 +45,7 @@ def abrir(direccion, hay_conversion, al_cerrar, puerto_de_prueba=None):
     # Para que la barra de tareas use el ícono de la aplicación y no el de Python.
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(TITULO.replace(" ", ""))
     webview.settings["REMOTE_DEBUGGING_PORT"] = puerto_de_prueba
+    _usar_tema_en_la_barra()
 
     ventana = webview.create_window(
         TITULO,
@@ -74,6 +75,20 @@ def abrir(direccion, hay_conversion, al_cerrar, puerto_de_prueba=None):
         storage_path=str(CARPETA_DATOS / "ventana"),
         localization={"windows.fileFilter.allFiles": "Todos los archivos"},
     )
+
+
+def _usar_tema_en_la_barra():
+    """pywebview pinta la barra del título según Windows. Acá manda el tema de la aplicación."""
+    from webview.platforms.winforms import BrowserView
+
+    BrowserView.BrowserForm.is_dark_theme = lambda _: tema.oscuro()
+
+
+def actualizar_tema():
+    for ventana in filter(None, (_principal, _tutorial)):
+        ventana.native.update_title_bar_theme()
+    if _tutorial is not None:
+        _tutorial.evaluate_js(tema.codigo())
 
 
 def traer_al_frente(ventana=None):
@@ -137,13 +152,5 @@ def _identificador(ventana):
 
 
 def _fondo():
-    """Mismo fondo que la página, para que no parpadee en blanco al abrir."""
-    try:
-        with winreg.OpenKey(
-            winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
-        ) as clave:
-            claro = winreg.QueryValueEx(clave, "AppsUseLightTheme")[0]
-    except OSError:
-        logging.info("No se pudo leer el tema de Windows")
-        claro = 1
-    return "#eef1f0" if claro else "#111715"
+    """Mismo fondo que la página, para que no parpadee al abrir."""
+    return "#111715" if tema.oscuro() else "#eef1f0"

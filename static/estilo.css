@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --fondo: #eef1f0;
   --panel: #ffffff;
   --tinta: #17201d;
@@ -11,21 +11,6 @@
   --atencion: #835400;
   --error: #a8321f;
   --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fondo: #111715;
-    --panel: #19211e;
-    --tinta: #e3eae7;
-    --tenue: #98a8a2;
-    --linea: #2d3834;
-    --resalte: #232d29;
-    --acento: #4fc79f;
-    --sobre-acento: #06241a;
-    --atencion: #e0b054;
-    --error: #f08a76;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -120,6 +105,40 @@ button.principal:hover:enabled { filter: brightness(1.08); }
 .zona-titulo { font-size: 1.75rem; font-weight: 600; line-height: 1.25; text-wrap: balance; }
 .zona-detalle { color: var(--tenue); max-width: 46ch; text-wrap: balance; }
 .zona .botones { margin-top: 20px; justify-content: center; }
+
+/* Con algo cargado, la zona se achica para darle lugar a la lista. */
+.zona.compacta { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding: 20px 24px; text-align: left; }
+.zona.compacta .zona-titulo { font-size: 1.0625rem; }
+.zona.compacta .zona-detalle { display: none; }
+.zona.compacta .botones { margin-top: 0; }
+
+.carga { margin-top: 16px; background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; }
+.carga-cabecera {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--linea);
+  border-radius: 8px 8px 0 0;
+}
+.carga h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
+.carga ul { margin: 0; padding: 6px 0; list-style: none; }
+.carga li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 20px;
+  padding: 4px 24px;
+  font-size: .9375rem;
+}
+.carga li span { overflow-wrap: anywhere; }
+.carga li .detalle { font-size: .8125rem; color: var(--tenue); }
+.carga li button { padding: 3px 10px; font-size: .875rem; }
 
 .formatos { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 28px; font-size: .9375rem; }
 .formatos dt { font-weight: 600; }
@@ -251,6 +270,8 @@ button.fila:focus-visible, summary.fila:focus-visible { outline-offset: -2px; }
 @media (max-width: 620px) {
   .formatos { grid-template-columns: 1fr; gap: 16px; }
   .zona { padding: 48px 16px; }
+  .zona.compacta, .carga-cabecera { padding: 16px; }
+  .carga li { padding: 4px 16px; gap: 0 12px; }
   .fila { grid-template-columns: minmax(0, 1fr) auto; }
   .fila .destino, .encabezado span:nth-child(2) { display: none; }
   .nombre { padding-left: calc(var(--nivel, 0) * 12px); }

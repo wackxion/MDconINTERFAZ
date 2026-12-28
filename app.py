@@ -22,6 +22,7 @@ from pathlib import Path
 
 from flask import Flask, abort, jsonify, request, send_file
 
+import tema
 import ventana
 from actualizaciones import Actualizador
 from nombres import separar
@@ -283,6 +284,19 @@ def inicio():
     return app.send_static_file("index.html")
 
 
+@app.get("/tema.js")
+def ver_tema():
+    """Se carga antes de dibujar la página, para que no parpadee con los colores del otro tema."""
+    return app.response_class(tema.codigo(), mimetype="text/javascript", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/tema/<any(claro, oscuro):elegido>")
+def elegir_tema(elegido):
+    tema.guardar(elegido)
+    ventana.actualizar_tema()
+    return jsonify(ok=True)
+
+
 @app.get("/api/ping")
 def ping():
     return jsonify(app=NOMBRE)
@@ -309,7 +323,9 @@ def elegir_carpeta():
     archivos, vacias, ilegibles = recorrer(carpeta)
     id_elegida = uuid.uuid4().hex
     elegidas[id_elegida] = [ruta for _, ruta in archivos]
-    return jsonify(id=id_elegida, archivos=[r for r, _ in archivos], carpetas=vacias, ilegibles=ilegibles)
+    return jsonify(
+        id=id_elegida, ruta=str(carpeta), archivos=[r for r, _ in archivos], carpetas=vacias, ilegibles=ilegibles
+    )
 
 
 @app.post("/api/tutorial")

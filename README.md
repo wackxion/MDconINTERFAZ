@@ -10,15 +10,17 @@ Usa [MarkItDown](https://github.com/microsoft/markitdown), de Microsoft, y le su
 
 **[Descargar el instalador](https://github.com/wackxion/MDconINTERFAZ/releases/latest)** (Windows 10 u 11 de 64 bits)
 
-![Una carpeta convertida: el árbol original, los .md y la vista previa de una factura escaneada](static/tutorial/3-vista.png)
+![Una carpeta convertida: el árbol original, los .md y la vista previa de una factura escaneada](static/tutorial/4-vista.png)
 
 ## Qué hace
 
 - Convierte archivos sueltos o carpetas enteras y conserva las subcarpetas, incluso las vacías.
+- Junta en una lista todo lo que cargues y empieza cuando tocás **Iniciar conversión**.
 - Lee fotos y PDF escaneados con el OCR de Windows.
 - Muestra cada resultado para copiarlo, guardarlo o descargar todo en un ZIP.
 - Anota en `_NO_CONVERTIDOS.md` lo que no pudo convertir, con el motivo.
 - Avisa al abrirse si hay una versión nueva y la instala solo si aceptás.
+- Tiene modo claro y oscuro.
 
 Todo se convierte en tu computadora: tus archivos no salen a internet y los originales no se modifican. Lo único que consulta en línea es el número de la última versión, en este repositorio.
 
@@ -32,8 +34,8 @@ Los resultados se guardan en Descargas, dentro de `Convertidos a Markdown`.
 
 ## Usar
 
-1. Arrastrá archivos o carpetas a la ventana, o usá **Elegir carpeta** o **Elegir archivos**.
-2. Esperá a que termine. Con un clic en un archivo ves su contenido.
+1. Arrastrá archivos o carpetas a la ventana, o usá **Elegir carpeta** o **Elegir archivos**. Podés cargar varias cosas.
+2. Tocá **Iniciar conversión** y esperá a que termine. Con un clic en un archivo ves su contenido.
 3. Usá **Abrir carpeta** o **Descargar ZIP**.
 
 El tutorial completo está en el enlace **Tutorial** de la aplicación.
@@ -70,6 +72,7 @@ La primera vez, `Iniciar.bat` crea un entorno propio en `.venv` e instala las bi
 | `convertidor.py` | Convierte un archivo con MarkItDown y explica los errores |
 | `ocr.py` | Lee fotos y páginas escaneadas, y rearma renglones y tablas |
 | `actualizaciones.py` | Busca, descarga e instala versiones nuevas |
+| `tema.py` | Guarda si se eligió el modo claro o el oscuro |
 | `version.py` | Número de versión y repositorio donde se publica |
 | `static/` | La interfaz, el ícono y el tutorial |
 | `instalador/` | Lo necesario para crear el instalador |

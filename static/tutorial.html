@@ -6,6 +6,8 @@
 <title>Tutorial: Convertir a Markdown</title>
 <link rel="icon" href="icono.png">
 <link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="oscuro.css" id="oscuro" media="(prefers-color-scheme: dark)">
+<script src="/tema.js"></script>
 <style>
   .doc { max-width: 800px; margin: 0 auto; padding: 32px 24px 96px; }
   .doc h1 { font-size: 2rem; font-weight: 600; line-height: 1.2; text-wrap: balance; }
@@ -61,29 +63,37 @@
 <h3>1. Abrir la aplicación</h3>
 <p>Abrí <strong>Convertir a Markdown</strong> desde el menú Inicio o el escritorio. En unos segundos aparece su ventana. Para salir, cerrala con la cruz. Si hay una conversión en curso, te pregunta antes.</p>
 
-<h3>2. Cargar una carpeta o archivos sueltos</h3>
+<h3>2. Cargar todo lo que necesites</h3>
 <img src="tutorial/1-inicio.png" width="1280" height="620" alt="Pantalla inicial con la zona para arrastrar y los botones Elegir carpeta y Elegir archivos">
 <ul>
   <li><strong>Elegir carpeta</strong> toma la carpeta con todas sus subcarpetas.</li>
   <li><strong>Elegir archivos</strong> toma uno o varios archivos sueltos.</li>
   <li>También podés <strong>arrastrar</strong> carpetas y archivos desde el Explorador.</li>
 </ul>
-<p>Las subcarpetas vacías también se conservan. Tus archivos no salen a internet.</p>
+<p>Podés combinar varias carpetas y archivos. Las subcarpetas vacías también se conservan. Tus archivos no salen a internet.</p>
 
-<h3>3. Seguir la conversión</h3>
-<img src="tutorial/2-resultado.png" width="1280" height="800" alt="Resultado con el árbol original a la izquierda, los .md a la derecha y el estado de cada archivo">
+<h3>3. Iniciar la conversión</h3>
+<img src="tutorial/2-carga.png" width="1280" height="620" alt="Lista de lo cargado, con los botones Iniciar conversión y Vaciar lista, y un botón Quitar en cada fila">
+<p>Lo que cargás queda en una lista y no se convierte nada hasta que toques <strong>Iniciar conversión</strong>. Antes podés sumar más cosas, sacar una con <strong>Quitar</strong> o empezar de nuevo con <strong>Vaciar lista</strong>.</p>
+<p>Si cargás dos carpetas distintas que se llaman igual, la segunda aparece como <code>Nombre (2)</code> para que no se mezclen.</p>
+
+<h3>4. Seguir la conversión</h3>
+<img src="tutorial/3-resultado.png" width="1280" height="800" alt="Resultado con el árbol original a la izquierda, los .md a la derecha y el estado de cada archivo">
 <p>A la izquierda está tu carpeta original y al lado, la copia en Markdown. La última columna dice cómo le fue a cada archivo. Con <strong>Detener</strong> se cortan los que faltan y se conservan los ya convertidos.</p>
 
-<h3>4. Revisar un archivo</h3>
-<img src="tutorial/3-vista.png" width="1280" height="800" alt="Vista previa del contenido Markdown de una planilla al costado del árbol">
+<h3>5. Revisar un archivo</h3>
+<img src="tutorial/4-vista.png" width="1280" height="800" alt="Vista previa del contenido Markdown de una planilla al costado del árbol">
 <p>Hacé clic en cualquier archivo convertido para ver su contenido, copiarlo o descargarlo solo.</p>
 
-<h3>5. Usar el resultado</h3>
+<h3>6. Usar el resultado</h3>
 <ul>
-  <li><strong>Abrir carpeta</strong> muestra el resultado en el Explorador. Ya está guardado en Descargas, dentro de <code>Convertidos a Markdown</code>, con el mismo nombre que tu carpeta.</li>
+  <li><strong>Abrir carpeta</strong> muestra el resultado en el Explorador. Ya está guardado en Descargas, dentro de <code>Convertidos a Markdown</code>. Si cargaste una sola carpeta, lleva su mismo nombre. Si cargaste varias cosas, se llama <code>Archivos</code> con la fecha y la hora.</li>
   <li><strong>Descargar ZIP</strong> arma un solo archivo comprimido, con las subcarpetas incluidas.</li>
 </ul>
 <p>Tus archivos originales no se modifican. Si convertís dos veces la misma carpeta, la segunda queda como <code>Nombre (2)</code> y no pisa la primera.</p>
+
+<h3>Modo claro u oscuro</h3>
+<p>Se cambia con el botón de arriba a la derecha y queda guardado para la próxima vez. Mientras no lo toques, la aplicación usa el mismo modo que Windows.</p>
 
 <h3>Cómo quedan los nombres</h3>
 <div class="tabla"><table>
@@ -177,9 +187,9 @@
 <p>Esta parte es para trabajar con la carpeta del proyecto. Ahí la aplicación se abre con <code>Iniciar.bat</code> y guarda los resultados en <code>Convertidos</code>.</p>
 <h3>Publicar una versión nueva</h3>
 <ol>
-  <li>En <code>version.py</code>, subí <code>VERSION</code> (por ejemplo, de 1.1.0 a 1.2.0) y contá el cambio en <code>NOVEDADES</code>.</li>
+  <li>En <code>version.py</code>, subí <code>VERSION</code> (por ejemplo, de 1.2.0 a 1.3.0) y contá el cambio en <code>NOVEDADES</code>.</li>
   <li>Abrí <code>instalador\Crear instalador.bat</code>. Deja dos archivos en <code>instalador\salida</code>.</li>
-  <li>En GitHub, creá una publicación (Release) con la etiqueta <code>v1.2.0</code> y adjuntá los dos: el instalador y <code>version.json</code>.</li>
+  <li>En GitHub, creá una publicación (Release) con la etiqueta <code>v1.3.0</code> y adjuntá los dos: el instalador y <code>version.json</code>.</li>
 </ol>
 <p>La etiqueta tiene que ser la letra v y el número exacto. Desde ese momento, todos los que abran la aplicación ven el aviso.</p>
 <h3>Actualizar MarkItDown</h3>
@@ -195,6 +205,7 @@
     <tr><td><code>convertidor.py</code></td><td>Convierte un archivo con MarkItDown y traduce los errores a mensajes claros</td></tr>
     <tr><td><code>ocr.py</code></td><td>Lee fotos y páginas escaneadas, y rearma los renglones y las tablas</td></tr>
     <tr><td><code>actualizaciones.py</code></td><td>Verifica si hay una versión nueva, la descarga y la instala</td></tr>
+    <tr><td><code>tema.py</code></td><td>Guarda si elegiste el modo claro o el oscuro</td></tr>
     <tr><td><code>version.py</code></td><td>Número de versión y dirección donde se publican</td></tr>
     <tr><td><code>static</code></td><td>La página, el ícono y este tutorial</td></tr>
     <tr><td><code>instalador</code></td><td>Lo que hace falta para crear el instalador</td></tr>

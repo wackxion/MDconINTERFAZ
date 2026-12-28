@@ -6,6 +6,8 @@
 <title>Convertir a Markdown</title>
 <link rel="icon" href="/static/icono.png">
 <link rel="stylesheet" href="/static/estilo.css">
+<link rel="stylesheet" href="/static/oscuro.css" id="oscuro" media="(prefers-color-scheme: dark)">
+<script src="/tema.js"></script>
 </head>
 <body>
 
@@ -14,6 +16,7 @@
   <div class="cabecera-derecha">
     <span id="version"></span>
     <a href="/static/tutorial.html" target="_blank" rel="noopener">Tutorial</a>
+    <button type="button" id="tema"></button>
     <button type="button" id="salir" hidden>Cerrar aplicación</button>
   </div>
 </header>
@@ -43,8 +46,8 @@
 
   <section id="inicio">
     <div id="zona" class="zona">
-      <p class="zona-titulo">Arrastrá archivos o carpetas acá</p>
-      <p class="zona-detalle">Las carpetas vuelven con las mismas subcarpetas y cada archivo pasado a .md</p>
+      <p id="zona-titulo" class="zona-titulo">Arrastrá archivos o carpetas acá</p>
+      <p class="zona-detalle">Cargá todo lo que necesites y después iniciá la conversión. Las carpetas vuelven con las mismas subcarpetas y cada archivo pasado a .md</p>
       <div class="botones">
         <button type="button" id="elegir-carpeta" class="principal">Elegir carpeta</button>
         <button type="button" id="elegir-archivos">Elegir archivos</button>
@@ -52,7 +55,17 @@
       <input type="file" id="entrada-carpeta" webkitdirectory multiple hidden>
       <input type="file" id="entrada-archivos" multiple hidden>
     </div>
-    <dl class="formatos">
+    <section id="carga" class="carga" hidden>
+      <div class="carga-cabecera">
+        <h2 id="carga-titulo" role="status"></h2>
+        <div class="botones">
+          <button type="button" id="iniciar" class="principal">Iniciar conversión</button>
+          <button type="button" id="vaciar">Vaciar lista</button>
+        </div>
+      </div>
+      <ul id="cargados"></ul>
+    </section>
+    <dl id="formatos" class="formatos">
       <div><dt>Se convierten</dt><dd>PDF, Word (.docx), Excel (.xlsx, .xls), PowerPoint (.pptx), HTML, CSV, JSON, XML, EPUB, correos de Outlook (.msg), ZIP, texto y código. Las fotos y los PDF escaneados se leen con OCR</dd></div>
       <div><dt>No se convierten</dt><dd>Audio, video y los formatos viejos .doc, .ppt y .rtf. Quedan listados aparte con el motivo</dd></div>
     </dl>

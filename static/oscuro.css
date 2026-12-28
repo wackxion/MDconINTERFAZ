@@ -1,0 +1,14 @@
+/* Colores del modo oscuro. La página decide cuándo se aplican. */
+:root {
+  color-scheme: dark;
+  --fondo: #111715;
+  --panel: #19211e;
+  --tinta: #e3eae7;
+  --tenue: #98a8a2;
+  --linea: #2d3834;
+  --resalte: #232d29;
+  --acento: #4fc79f;
+  --sobre-acento: #06241a;
+  --atencion: #e0b054;
+  --error: #f08a76;
+}
