@@ -89,6 +89,10 @@ La primera vez, `Iniciar.bat` crea un entorno propio en `.venv` e instala las bi
 
 La aplicación compara su número con el de `version.json` y verifica la huella SHA-256 del instalador antes de abrirlo. Si falta alguno de los dos archivos, la actualización no funciona.
 
+## Apoyar el proyecto
+
+Es gratis. Si te ahorró tiempo, podés [invitarme un cafecito](https://cafecito.app/wackxion).
+
 ## Créditos
 
 - [MarkItDown](https://github.com/microsoft/markitdown), de Microsoft (licencia MIT), hace la conversión.
