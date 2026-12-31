@@ -84,10 +84,10 @@ La primera vez, `Iniciar.bat` crea un entorno propio en `.venv` e instala las bi
 ### Publicar una versión
 
 1. En `version.py`, subí `VERSION` y describí el cambio en `NOVEDADES`.
-2. Ejecutá `instalador\Crear instalador.bat`. Deja el instalador y `version.json` en `instalador\salida`.
-3. Creá una publicación en GitHub con la etiqueta `vX.Y.Z`, igual a `VERSION`, y adjuntá los dos archivos.
+2. Ejecutá `instalador\Crear instalador.bat`. Deja en `instalador\salida` el instalador, una copia sin número y `version.json`.
+3. Creá una publicación en GitHub con la etiqueta `vX.Y.Z`, igual a `VERSION`, y adjuntá los tres archivos.
 
-La aplicación compara su número con el de `version.json` y verifica la huella SHA-256 del instalador antes de abrirlo. Si falta alguno de los dos archivos, la actualización no funciona.
+La aplicación compara su número con el de `version.json` y verifica la huella SHA-256 del instalador antes de abrirlo. Si falta alguno de esos dos archivos, la actualización no funciona. La copia sin número es la que baja el botón de la página web.
 
 ## Apoyar el proyecto
 

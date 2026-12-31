@@ -275,6 +275,17 @@ def solo_desde_esta_pagina():
         abort(403)
 
 
+@app.after_request
+def solo_lo_propio(respuesta):
+    """La página solo carga y se conecta con esta aplicación, y nadie la puede meter dentro de otra."""
+    respuesta.headers["Content-Security-Policy"] = (
+        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; "
+        "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    )
+    respuesta.headers["X-Content-Type-Options"] = "nosniff"
+    return respuesta
+
+
 @app.get("/")
 def inicio():
     return app.send_static_file("index.html")

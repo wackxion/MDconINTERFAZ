@@ -90,6 +90,8 @@ def main():
     datos = {"version": VERSION, "sha256": huella(archivo), "novedades": NOVEDADES}
     texto = json.dumps(datos, ensure_ascii=False, indent=2)
     (SALIDA / "version.json").write_text(texto, encoding="utf-8")
+    # Copia sin número: el botón de la página web apunta siempre a este nombre.
+    shutil.copyfile(archivo, SALIDA / f"Instalador-{NOMBRE}.exe")
     print(f"\nListo: {archivo} ({archivo.stat().st_size / 1e6:.0f} MB)")
 
 

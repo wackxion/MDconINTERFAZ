@@ -160,6 +160,7 @@ button.principal:hover:enabled { filter: brightness(1.08); }
 .resumen h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 #estado { color: var(--tenue); font-variant-numeric: tabular-nums; }
 .ruta { font: .8125rem/1.5 var(--mono); color: var(--tenue); overflow-wrap: anywhere; }
+.cafecito { margin-top: 6px; }
 .nota { margin-top: 6px; color: var(--atencion); }
 
 progress {

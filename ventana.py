@@ -45,6 +45,7 @@ def abrir(direccion, hay_conversion, al_cerrar, puerto_de_prueba=None):
     # Para que la barra de tareas use el ícono de la aplicación y no el de Python.
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(TITULO.replace(" ", ""))
     webview.settings["REMOTE_DEBUGGING_PORT"] = puerto_de_prueba
+    webview.settings["ALLOW_FILE_URLS"] = False
     _usar_tema_en_la_barra()
 
     ventana = webview.create_window(
@@ -88,7 +89,7 @@ def actualizar_tema():
     for ventana in filter(None, (_principal, _tutorial)):
         ventana.native.update_title_bar_theme()
     if _tutorial is not None:
-        _tutorial.evaluate_js(tema.codigo())
+        _tutorial.run_js(tema.codigo())
 
 
 def traer_al_frente(ventana=None):

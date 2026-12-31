@@ -37,6 +37,11 @@ except ImportError:
 else:
     pillow_heif.register_heif_opener()
     IMAGENES |= {".heic", ".heif"}
+# Pillow entiende decenas de formatos raros, donde aparecen la mayoría de sus fallas de
+# seguridad. Se apagan todos menos los que se usan, aunque el archivo diga ser otra cosa.
+Image.init()
+_USADOS = {"JPEG", "PNG", "GIF", "BMP", "WEBP", "TIFF", "ICO", "AVIF", "HEIF"}
+Image.ID[:] = [formato for formato in Image.ID if formato in _USADOS]
 AVISO = "con OCR: puede tener errores -->"
 PUNTOS_POR_PULGADA = 300
 LADO_MAXIMO = 6000  # píxeles; el motor de Windows admite hasta 10000

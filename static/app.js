@@ -310,6 +310,7 @@ async function terminar() {
   const convertidos = trabajo.conteo.ok + trabajo.conteo.ocr;
   $("abrir").hidden = $("zip").hidden = $("ruta").hidden = !convertidos;
   $("nota-ocr").hidden = !trabajo.conteo.ocr;
+  $("cafecito").hidden = !convertidos;
   $("filtro").hidden = !(trabajo.conteo.error + trabajo.conteo.vacio);
   actualizarResumen();
 }
@@ -410,7 +411,7 @@ function mostrarTrabajo() {
   $("detener").hidden = false;
   $("detener").disabled = false;
   $("progreso").hidden = false;
-  for (const id of ["abrir", "zip", "nueva", "filtro", "vista", "nota-ocr"]) $(id).hidden = true;
+  for (const id of ["abrir", "zip", "nueva", "filtro", "vista", "nota-ocr", "cafecito"]) $(id).hidden = true;
   $("solo-problemas").checked = false;
   $("arbol").classList.remove("solo-problemas");
   armarArbol();
