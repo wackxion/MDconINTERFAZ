@@ -73,7 +73,7 @@
 <p>Podés combinar varias carpetas y archivos. Las subcarpetas vacías también se conservan. Tus archivos no salen a internet.</p>
 
 <h3>3. Iniciar la conversión</h3>
-<img src="tutorial/2-carga.png" width="1280" height="620" alt="Lista de lo cargado, con los botones Iniciar conversión y Vaciar lista, y un botón Quitar en cada fila">
+<img src="tutorial/2-carga.png" width="1280" height="620" alt="Lista de lo cargado, con los botones Iniciar conversión y Vaciar lista, el menú de idioma y un botón Quitar en cada fila">
 <p>Lo que cargás queda en una lista y no se convierte nada hasta que toques <strong>Iniciar conversión</strong>. Antes podés sumar más cosas, sacar una con <strong>Quitar</strong> o empezar de nuevo con <strong>Vaciar lista</strong>.</p>
 <p>Si cargás dos carpetas distintas que se llaman igual, la segunda aparece como <code>Nombre (2)</code> para que no se mezclen.</p>
 
@@ -107,11 +107,12 @@
 </table></div>
 
 <h2 id="ocr">Fotos y PDF escaneados</h2>
-<p>Una foto o una hoja escaneada es una imagen: no tiene texto adentro. La aplicación lo reconoce con el lector de Windows (OCR), sin mandar nada a internet. No tenés que activar nada: detecta sola qué archivos y qué páginas lo necesitan.</p>
+<p>Una foto o una hoja escaneada es una imagen: no tiene texto adentro. La aplicación lo reconoce con un lector (OCR), sin mandar nada a internet. No tenés que activar nada: detecta sola qué archivos y qué páginas lo necesitan.</p>
 <ul>
   <li><strong>Cómo reconocerlos.</strong> En la columna Estado dicen <strong>Leído con OCR</strong>. En el .md, cada página o imagen leída así empieza con una marca, por ejemplo <code>&lt;!-- Página 2 leída con OCR: puede tener errores --&gt;</code>.</li>
   <li><strong>Revisalos siempre.</strong> El OCR puede cambiar un 8 por una letra o saltearse un dato, y no avisa. Controlá importes, CUIT, lotes, fechas y nombres contra el original.</li>
   <li><strong>Escaneá con buena calidad.</strong> Probado con hojas de ejemplo nítidas, de 150 puntos por pulgada (ppp) o más, leyó bien entre 96 y 99,5 de cada 100 palabras y números. Con 100 ppp llegó a bajar a 65. Lo ideal es escanear a 200 o 300 ppp.</li>
+  <li><strong>Idiomas.</strong> Lee español, inglés, portugués, francés, italiano y alemán, y reconoce solo en cuál está cada hoja. Si no es español ni inglés, debajo del archivo dice, por ejemplo, <strong>Leído en francés</strong>. Con muy poco texto puede no darse cuenta: en ese caso, elegí el idioma en la lista que aparece antes de tocar <strong>Iniciar conversión</strong>. No lee otros alfabetos, como el griego, el árabe o el chino.</li>
   <li><strong>Hojas giradas o torcidas.</strong> Las endereza antes de leer.</li>
   <li><strong>Tablas.</strong> Intenta armarlas en columnas. Si la tabla es compleja, puede quedar alguna celda corrida.</li>
 </ul>
@@ -124,7 +125,6 @@
   <tbody>
     <tr><td>Word, PowerPoint o Excel en formato viejo o de otro programa (<code>.doc</code>, <code>.rtf</code>, <code>.odt</code>, <code>.ppt</code>, <code>.ods</code>)</td><td>Abrilo y usá Guardar como <code>.docx</code>, <code>.pptx</code> o <code>.xlsx</code></td></tr>
     <tr><td>No se encontró texto, tampoco con OCR</td><td>La imagen no tiene texto o no se distingue. Si debería tenerlo, escaneala de nuevo con más resolución</td></tr>
-    <tr><td>Windows no tiene instalado el lector de texto (OCR)</td><td>Seguí los pasos de <a href="#instalar-ocr">Instalar el OCR en español</a></td></tr>
     <tr><td>Fotos <code>.heic</code> de iPhone</td><td>Abrilas con Fotos, de Windows, y guardalas como <code>.jpg</code></td></tr>
     <tr><td>Protegido con contraseña</td><td>Guardá una copia sin contraseña</td></tr>
     <tr><td>Audio o video</td><td>Esta aplicación no transcribe. MarkItDown puede hacerlo, pero manda el audio a un servicio de Google, por eso no está activado</td></tr>
@@ -145,7 +145,7 @@
 
 <h3>Ajustes que se sumaron a MarkItDown</h3>
 <ul>
-  <li><strong>OCR.</strong> MarkItDown no lee imágenes por su cuenta. Se le conectó el lector de Windows, que además gira, endereza y ajusta el tamaño de cada hoja antes de leerla.</li>
+  <li><strong>OCR.</strong> MarkItDown no lee imágenes por su cuenta. Se le conectaron dos lectores: el de Windows para español e inglés, que es el más rápido, y <a href="https://github.com/tesseract-ocr/tesseract" target="_blank" rel="noopener">Tesseract</a> para los demás idiomas, o para el español si a Windows le falta. Antes de leer cada hoja, la aplicación la gira, la endereza y ajusta su tamaño.</li>
   <li><strong>CSV de Excel en español.</strong> MarkItDown solo entiende la coma como separador. Acá se reconoce también el punto y coma, para que <code>1.500,50</code> no se parta en dos columnas.</li>
   <li><strong>Acentos.</strong> Los textos viejos de Windows se leen con su codificación correcta, para que “Año” no salga “Ańo”.</li>
   <li><strong>Archivos dañados.</strong> MarkItDown a veces devuelve los códigos internos del archivo como si fueran texto. Acá se detecta y se informa como error.</li>
@@ -178,18 +178,14 @@
 <h3>No se abre</h3>
 <p>Mirá si el antivirus la bloqueó y permitila. Los detalles del error quedan en este archivo; pegá la ruta en el Explorador para abrirlo:</p>
 <pre>%LOCALAPPDATA%\MDconINTERFAZ\registro.txt</pre>
-<h3 id="instalar-ocr">Instalar el OCR en español</h3>
-<p>Solo hace falta si la aplicación te avisa que falta. Abrí PowerShell como administrador y ejecutá:</p>
-<pre>Get-WindowsCapability -Online -Name "Language.OCR*es-MX*" | Add-WindowsCapability -Online</pre>
-<p>Después cerrá la aplicación y volvé a abrirla.</p>
 
 <h2 id="desarrollo">Para quien mantiene la aplicación</h2>
 <p>Esta parte es para trabajar con la carpeta del proyecto. Ahí la aplicación se abre con <code>Iniciar.bat</code> y guarda los resultados en <code>Convertidos</code>.</p>
 <h3>Publicar una versión nueva</h3>
 <ol>
-  <li>En <code>version.py</code>, subí <code>VERSION</code> (por ejemplo, de 1.2.0 a 1.3.0) y contá el cambio en <code>NOVEDADES</code>.</li>
+  <li>En <code>version.py</code>, subí <code>VERSION</code> (por ejemplo, de 1.3.0 a 1.4.0) y contá el cambio en <code>NOVEDADES</code>.</li>
   <li>Abrí <code>instalador\Crear instalador.bat</code>. Deja dos archivos en <code>instalador\salida</code>.</li>
-  <li>En GitHub, creá una publicación (Release) con la etiqueta <code>v1.3.0</code> y adjuntá los dos: el instalador y <code>version.json</code>.</li>
+  <li>En GitHub, creá una publicación (Release) con la etiqueta <code>v1.4.0</code> y adjuntá los dos: el instalador y <code>version.json</code>.</li>
 </ol>
 <p>La etiqueta tiene que ser la letra v y el número exacto. Desde ese momento, todos los que abran la aplicación ven el aviso.</p>
 <h3>Actualizar MarkItDown</h3>
@@ -204,6 +200,8 @@
     <tr><td><code>app.py</code></td><td>Recibe los archivos, arma las carpetas, los nombres, el ZIP y el informe</td></tr>
     <tr><td><code>convertidor.py</code></td><td>Convierte un archivo con MarkItDown y traduce los errores a mensajes claros</td></tr>
     <tr><td><code>ocr.py</code></td><td>Lee fotos y páginas escaneadas, y rearma los renglones y las tablas</td></tr>
+    <tr><td><code>lector_tesseract.py</code> y <code>tessdata</code></td><td>El segundo lector y los datos de cada idioma</td></tr>
+    <tr><td><code>idiomas.py</code></td><td>Reconoce el idioma de cada hoja por sus palabras</td></tr>
     <tr><td><code>actualizaciones.py</code></td><td>Verifica si hay una versión nueva, la descarga y la instala</td></tr>
     <tr><td><code>tema.py</code></td><td>Guarda si elegiste el modo claro o el oscuro</td></tr>
     <tr><td><code>version.py</code></td><td>Número de versión y dirección donde se publican</td></tr>

@@ -11,6 +11,7 @@ const MARCAS = {
   detenido: "Detenido",
 };
 const MAX_VISTA = 200_000;
+const PUEDE_LLEVAR_OCR = /\.(pdf|zip|jpe?g|png|gif|bmp|webp|tiff?|avif|ico|hei[cf])$/i;
 const CERRADA = "La aplicación está cerrada. Volvé a abrirla.";
 
 let enVentana = false; // o en el navegador, si a Windows le falta WebView2
@@ -185,6 +186,7 @@ function dibujarCarga() {
   $("formatos").hidden = hay;
   $("carga").hidden = !hay;
   $("iniciar").disabled = !total;
+  $("opcion-ocr").hidden = !cargados.some((c) => c.archivos.some((a) => PUEDE_LLEVAR_OCR.test(a.ruta)));
   $("carga-titulo").textContent = plural(total, "archivo listo para convertir", "archivos listos para convertir");
   $("cargados").replaceChildren(
     ...cargados.map((cargado) => {
@@ -254,6 +256,7 @@ async function crearTrabajo(lista) {
 
 async function convertir(archivos) {
   const cola = [...trabajo.archivos];
+  const idioma = $("idioma-ocr").value;
   const atender = async () => {
     while (cola.length) {
       const item = cola.shift();
@@ -264,8 +267,8 @@ async function convertir(archivos) {
       marcar(item, "convirtiendo");
       try {
         const { archivo, elegida, fuente } = archivos[item.fuente];
-        const delDisco = elegida ? `?elegida=${elegida}&fuente=${fuente}` : "";
-        const respuesta = await api(`/api/trabajos/${trabajo.id}/archivos/${item.i}${delDisco}`, {
+        const delDisco = elegida ? `&elegida=${elegida}&fuente=${fuente}` : "";
+        const respuesta = await api(`/api/trabajos/${trabajo.id}/archivos/${item.i}?idioma=${idioma}${delDisco}`, {
           method: "PUT",
           headers: { "Content-Type": "application/octet-stream" },
           body: archivo,
@@ -340,15 +343,9 @@ function marcar(item, estado, mensaje) {
 
   trabajo.conteo[estado] += 1;
   trabajo.hechos += 1;
-  if (estado === "ok" || estado === "ocr") {
-    fila.disabled = false;
-  } else {
-    fila.querySelector(".destino").textContent = "";
-    if (mensaje) {
-      const motivo = elemento("span", "motivo nombre", mensaje);
-      fila.append(motivo);
-    }
-  }
+  if (estado === "ok" || estado === "ocr") fila.disabled = false;
+  else fila.querySelector(".destino").textContent = "";
+  if (mensaje) fila.append(elemento("span", "motivo nombre", mensaje));
   actualizarResumen();
 }
 
@@ -478,14 +475,9 @@ async function verEstado() {
   $("salir").hidden = ventana; // la ventana propia se cierra con su cruz
   enVentana = ventana;
   if (ventana) abrirTutorialEnVentana();
-  // Son consultas independientes: si una tarda o falla, la otra sigue.
   api("/api/actualizacion?buscar=1")
     .then((r) => r.json())
     .then((datos) => mostrarActualizacion(datos, version, instalada))
-    .catch(() => {});
-  api("/api/ocr")
-    .then((r) => r.json())
-    .then(({ idioma }) => mostrarOcr(idioma))
     .catch(() => {});
 }
 
@@ -496,14 +488,6 @@ function abrirTutorialEnVentana() {
       api(`/api/tutorial?seccion=${enlace.hash.slice(1)}`, { method: "POST" }).catch(() => {});
     });
   }
-}
-
-function mostrarOcr(idioma) {
-  if (idioma?.startsWith("es")) return;
-  $("falta-ocr-detalle").textContent = idioma
-    ? "Las fotos y los escaneos se van a leer en otro idioma, con más errores en acentos y eñes."
-    : "Todo funciona, salvo las fotos y los PDF escaneados.";
-  $("falta-ocr").hidden = false;
 }
 
 function mostrarActualizacion(datos, version, instalada) {

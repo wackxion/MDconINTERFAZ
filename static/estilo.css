@@ -126,6 +126,9 @@ button.principal:hover:enabled { filter: brightness(1.08); }
   border-bottom: 1px solid var(--linea);
   border-radius: 8px 8px 0 0;
 }
+.opcion-ocr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 24px; font-size: .9375rem; border-bottom: 1px solid var(--linea); }
+.opcion-ocr select { font: inherit; line-height: 1.4; padding: 7px 10px; color: var(--tinta); background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; cursor: pointer; }
+.opcion-ocr select:hover { border-color: var(--acento); }
 .carga h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
 .carga ul { margin: 0; padding: 6px 0; list-style: none; }
 .carga li {

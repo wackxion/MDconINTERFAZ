@@ -6,9 +6,9 @@ from pathlib import Path
 
 NOMBRE = "MDconINTERFAZ"
 TITULO = "Convertir a Markdown"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 # Se muestra en el aviso de actualización.
-NOVEDADES = "Cargás todo lo que necesites y la conversión empieza con el botón Iniciar. También hay modo oscuro."
+NOVEDADES = "Las fotos y los escaneos ahora también se leen en portugués, francés, italiano y alemán. El idioma se reconoce solo."
 REPOSITORIO = "wackxion/MDconINTERFAZ"  # en GitHub; ahí se publican las versiones
 
 CARPETA_DATOS = Path(os.environ["LOCALAPPDATA"], NOMBRE)  # registro de errores y datos de la ventana

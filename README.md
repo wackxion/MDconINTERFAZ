@@ -10,13 +10,15 @@ Usa [MarkItDown](https://github.com/microsoft/markitdown), de Microsoft, y le su
 
 **[Descargar el instalador](https://github.com/wackxion/MDconINTERFAZ/releases/latest)** (Windows 10 u 11 de 64 bits)
 
+¿No querés instalar nada? Hay una versión web que tampoco sube tus archivos: **[mdinterfaz.com.ar](https://mdinterfaz.com.ar)**
+
 ![Una carpeta convertida: el árbol original, los .md y la vista previa de una factura escaneada](static/tutorial/4-vista.png)
 
 ## Qué hace
 
 - Convierte archivos sueltos o carpetas enteras y conserva las subcarpetas, incluso las vacías.
 - Junta en una lista todo lo que cargues y empieza cuando tocás **Iniciar conversión**.
-- Lee fotos y PDF escaneados con el OCR de Windows.
+- Lee fotos y PDF escaneados en español, inglés, portugués, francés, italiano y alemán. Reconoce el idioma solo.
 - Muestra cada resultado para copiarlo, guardarlo o descargar todo en un ZIP.
 - Anota en `_NO_CONVERTIDOS.md` lo que no pudo convertir, con el motivo.
 - Avisa al abrirse si hay una versión nueva y la instala solo si aceptás.
@@ -71,6 +73,8 @@ La primera vez, `Iniciar.bat` crea un entorno propio en `.venv` e instala las bi
 | `app.py` | Recibe los archivos y arma las carpetas, el ZIP y el informe |
 | `convertidor.py` | Convierte un archivo con MarkItDown y explica los errores |
 | `ocr.py` | Lee fotos y páginas escaneadas, y rearma renglones y tablas |
+| `lector_tesseract.py` y `tessdata/` | El lector para los idiomas que no trae Windows, y sus datos |
+| `idiomas.py` | Reconoce el idioma de cada hoja por sus palabras |
 | `actualizaciones.py` | Busca, descarga e instala versiones nuevas |
 | `tema.py` | Guarda si se eligió el modo claro o el oscuro |
 | `version.py` | Número de versión y repositorio donde se publica |
@@ -88,6 +92,7 @@ La aplicación compara su número con el de `version.json` y verifica la huella 
 ## Créditos
 
 - [MarkItDown](https://github.com/microsoft/markitdown), de Microsoft (licencia MIT), hace la conversión.
+- [Tesseract](https://github.com/tesseract-ocr/tesseract) (licencia Apache 2.0), con [tesserocr](https://github.com/sirfz/tesserocr), lee los idiomas que no trae Windows. Los datos de `tessdata/` son de [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), con la misma licencia.
 - [pywebview](https://pywebview.flowrl.com/), [Flask](https://flask.palletsprojects.com/), [pypdfium2](https://github.com/pypdfium2-team/pypdfium2) y [Pillow](https://python-pillow.github.io/) hacen posible el resto.
 - El instalador se crea con [PyInstaller](https://pyinstaller.org/) e [Inno Setup](https://jrsoftware.org/isinfo.php).
 

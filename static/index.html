@@ -36,14 +36,6 @@
     <progress id="act-progreso" max="1" value="0" aria-label="Avance de la descarga" hidden></progress>
   </section>
 
-  <section id="falta-ocr" class="novedad" hidden>
-    <div>
-      <p class="novedad-titulo">A Windows le falta el OCR en español</p>
-      <p id="falta-ocr-detalle"></p>
-    </div>
-    <a class="boton" href="/static/tutorial.html#instalar-ocr" target="_blank" rel="noopener">Cómo instalarlo</a>
-  </section>
-
   <section id="inicio">
     <div id="zona" class="zona">
       <p id="zona-titulo" class="zona-titulo">Arrastrá archivos o carpetas acá</p>
@@ -63,6 +55,17 @@
           <button type="button" id="vaciar">Vaciar lista</button>
         </div>
       </div>
+      <p id="opcion-ocr" class="opcion-ocr" hidden>
+        <label for="idioma-ocr">Idioma de las fotos y los escaneos</label>
+        <select id="idioma-ocr">
+          <option value="auto">Automático</option>
+          <option value="spa">Español o inglés</option>
+          <option value="por">Portugués</option>
+          <option value="fra">Francés</option>
+          <option value="ita">Italiano</option>
+          <option value="deu">Alemán</option>
+        </select>
+      </p>
       <ul id="cargados"></ul>
     </section>
     <dl id="formatos" class="formatos">

@@ -43,6 +43,7 @@ else:
     SALIDA = Path(__file__).resolve().parent / "Convertidos"
 PARALELOS = max(1, min(4, (os.cpu_count() or 2) // 2))
 LIMITE_SEGUNDOS = 15 * 60  # por archivo
+IDIOMAS_OCR = {"auto", "spa", "por", "fra", "ita", "deu"}
 ARCHIVOS_DEL_SISTEMA = {"thumbs.db", "desktop.ini", ".ds_store"}
 NOMBRES_RESERVADOS = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", re.IGNORECASE)
 
@@ -149,10 +150,7 @@ class Motor:
     def precalentar(self):
         pool = self._pool()
         for _ in range(PARALELOS):
-            pool.submit(_idioma_ocr)
-
-    def idioma_ocr(self):
-        return self._pool().submit(_idioma_ocr).result(120)
+            pool.submit(_preparar)
 
     def convertir(self, *datos):
         with self.candado:
@@ -197,12 +195,10 @@ def convertir(*datos):
     return convertidor.convertir(*datos)
 
 
-def _idioma_ocr():
+def _preparar():
     import convertidor
 
     convertidor.preparar()
-    motor_ocr = convertidor.ocr.motor()
-    return motor_ocr.recognizer_language.language_tag if motor_ocr else None
 
 
 motor = Motor()
@@ -335,11 +331,6 @@ def ver_tutorial():
     return jsonify(ok=True)
 
 
-@app.get("/api/ocr")
-def ver_ocr():
-    return jsonify(idioma=motor.idioma_ocr())
-
-
 @app.get("/api/actualizacion")
 def ver_actualizacion():
     return jsonify(actualizador.buscar() if "buscar" in request.args else actualizador.datos)
@@ -415,6 +406,9 @@ def crear_trabajo():
 @app.put("/api/trabajos/<id_trabajo>/archivos/<int:i>")
 def convertir_archivo(id_trabajo, i):
     trabajo, archivo = buscar(id_trabajo, i)
+    idioma = request.args.get("idioma", "auto")
+    if idioma not in IDIOMAS_OCR:
+        abort(400)
     descriptor, temporal = tempfile.mkstemp(prefix="mdconinterfaz_")
     try:
         with os.fdopen(descriptor, "wb") as copia:
@@ -431,7 +425,7 @@ def convertir_archivo(id_trabajo, i):
                 shutil.copyfileobj(request.stream, copia, 1024 * 1024)
         nombre = archivo.origen.rsplit("/", 1)[-1]
         archivo.estado, archivo.mensaje = motor.convertir(
-            temporal, nombre, str(trabajo.ruta_de(archivo))
+            temporal, nombre, str(trabajo.ruta_de(archivo)), idioma
         )
     finally:
         try:

@@ -29,10 +29,11 @@ analisis = Analysis(
     pathex=[str(RAIZ)],
     datas=[
         (str(RAIZ / "static"), "static"),
+        (str(RAIZ / "tessdata"), "tessdata"),
         (str(RAIZ / "instalador" / "build" / "licencias"), "licencias"),
         *collect_data_files("magika"),
     ],
-    binaries=collect_dynamic_libs("winrt"),
+    binaries=collect_dynamic_libs("winrt") + collect_dynamic_libs("tesserocr"),
     # Se cargan recién en los procesos de conversión, o desde código que PyInstaller no ve.
     hiddenimports=["app", "convertidor", "ocr", "webview.platforms.edgechromium", *collect_submodules("winrt")],
     # pillow_heif incluye x265, con licencia GPL: no se reparte.

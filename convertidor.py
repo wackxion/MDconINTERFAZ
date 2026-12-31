@@ -82,18 +82,19 @@ def preparar():
                 max_entries=100_000,
             ),
         )
-        if ocr.motor():
-            _markitdown.register_converter(ocr.ConversorImagen())
-            _markitdown.register_converter(ocr.ConversorPdf())
+        _markitdown.register_converter(ocr.ConversorImagen())
+        _markitdown.register_converter(ocr.ConversorPdf())
     return _markitdown
 
 
-def convertir(origen, nombre, salida):
+def convertir(origen, nombre, salida, idioma="auto"):
     """Convierte `origen` y escribe `salida`. Devuelve (estado, mensaje).
 
-    estado: "ok", "ocr" (convertido, con texto leído de imágenes), "vacio" (se pudo
-    abrir pero no tiene texto) o "error". Solo "ok" y "ocr" escriben el .md.
+    estado: "ok", "ocr" (convertido, con texto leído de imágenes; el mensaje dice en qué
+    idioma, si no es español o inglés), "vacio" (se pudo abrir pero no tiene texto) o
+    "error". Solo "ok" y "ocr" escriben el .md.
     """
+    ocr.empezar_archivo(idioma)
     origen, salida = Path(origen), Path(salida)
     extension = separar(nombre)[1]
     if origen.stat().st_size == 0:
@@ -119,12 +120,22 @@ def convertir(origen, nombre, salida):
         if extension in AUDIO_VIDEO | (GUARDAR_COMO.keys() - IMAGENES):
             return "error", _sin_soporte(extension)
         if extension in IMAGENES or extension == ".pdf":
-            if not ocr.motor():
-                return "error", "Windows no tiene instalado el lector de texto (OCR). Mirá el tutorial."
             return "vacio", "No se encontró texto, tampoco con OCR."
         return "vacio", "Se pudo abrir, pero no tiene texto."
     salida.write_text(texto, encoding="utf-8", errors="replace", newline="\n")
-    return ("ocr" if ocr.AVISO in texto else "ok"), ""
+    if ocr.AVISO not in texto:
+        return "ok", ""
+    return "ocr", _idiomas_leidos()
+
+
+def _idiomas_leidos():
+    """Para que la persona note si el idioma detectado no es el correcto."""
+    nombres = [ocr.NOMBRES_DE_IDIOMA[i] for i in sorted(ocr.idiomas_leidos) if i in ocr.NOMBRES_DE_IDIOMA]
+    if not nombres:
+        return ""
+    # Un PDF puede tener hojas en español y otras no.
+    inicio = "Leído en parte en" if "spa" in ocr.idiomas_leidos else "Leído en"
+    return f"{inicio} {' y '.join(nombres)}."
 
 
 def _extraer(origen, nombre, extension):
@@ -132,7 +143,7 @@ def _extraer(origen, nombre, extension):
     codificacion = None
     flujo = origen.open("rb")
     try:
-        if formato in IMAGENES and ocr.motor():
+        if formato in IMAGENES:
             # Directo, para enterarse si la imagen está dañada.
             return ocr.leer_archivo_de_imagen(flujo)
         if formato == ".xls":

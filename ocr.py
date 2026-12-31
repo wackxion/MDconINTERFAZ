@@ -1,7 +1,9 @@
-"""Lee el texto de fotos y PDF escaneados con el OCR que trae Windows.
+"""Lee el texto de fotos y PDF escaneados, sin internet.
 
-Funciona sin internet. Se conecta a MarkItDown con dos conversores propios, así
-también alcanza a las imágenes y los PDF que vienen dentro de un ZIP.
+El español y el inglés los lee el OCR que trae Windows, que es el más rápido. Los demás
+idiomas, y el español si a Windows le falta, los lee Tesseract (lector_tesseract.py).
+Se conecta a MarkItDown con dos conversores propios, así también alcanza a las imágenes
+y los PDF que vienen dentro de un ZIP.
 """
 
 import asyncio
@@ -20,6 +22,10 @@ from winrt.windows.graphics.imaging import BitmapPixelFormat, SoftwareBitmap
 from winrt.windows.media.ocr import OcrEngine
 from winrt.windows.storage.streams import DataWriter
 
+import idiomas
+import lector_tesseract
+from lector_tesseract import parece_derecha, puntaje
+
 IMAGENES = {
     ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".tif", ".tiff",
     ".avif", ".ico",
@@ -37,13 +43,27 @@ LADO_MAXIMO = 6000  # píxeles; el motor de Windows admite hasta 10000
 ALTO_IDEAL = 34  # píxeles de alto de un renglón; medido: con letras más chicas hay más errores
 
 
+NOMBRES_DE_IDIOMA = {"por": "portugués", "fra": "francés", "ita": "italiano", "deu": "alemán"}
+
+idioma_elegido = "auto"  # o el código de un lector: spa (también lee inglés), por, fra, ita, deu
+idioma_actual = "spa"  # el de la última hoja: lo más probable es que la siguiente esté en el mismo
+idiomas_leidos = set()  # con cuáles se leyó el archivo
+
+
+def empezar_archivo(idioma):
+    global idioma_elegido, idioma_actual
+    idioma_elegido = idioma
+    idioma_actual = "spa" if idioma == "auto" else idioma
+    idiomas_leidos.clear()
+
+
 @lru_cache
-def motor():
-    """El OCR en español; si no está instalado, el del idioma de Windows. Puede ser None."""
+def motor_de_windows():
+    """El OCR de Windows en español, o None si no está instalado."""
     for idioma in OcrEngine.available_recognizer_languages:
         if idioma.language_tag.startswith("es"):
             return OcrEngine.try_create_from_language(Language(idioma.language_tag))
-    return OcrEngine.try_create_from_user_profile_languages()
+    return None
 
 
 # ---------- De imagen a texto ----------
@@ -72,29 +92,10 @@ def _reconocer(imagen):
         mapa = SoftwareBitmap.create_copy_from_buffer(
             datos.detach_buffer(), BitmapPixelFormat.GRAY8, imagen.width, imagen.height
         )
-        return await motor().recognize_async(mapa)
+        return await motor_de_windows().recognize_async(mapa)
 
     resultado = asyncio.run(pedir())
     return [Tramo(linea) for linea in resultado.lines], resultado.text_angle or 0
-
-
-def _palabras_limpias(tramos):
-    """Separa lo que parece una palabra o un número de los garabatos."""
-    todas = [p.strip(".,;:()¿?¡!\"'") for t in tramos for p in t.texto.split()]
-    todas = [p for p in todas if p]
-    limpias = [
-        p for p in todas if re.fullmatch(r"[^\W\d_]?[a-zà-ÿ]+|[A-ZÀ-Ý]+|[\d.,/:$%-]*\d[\d.,/:$%-]*", p)
-    ]
-    return todas, limpias
-
-
-def _parece_derecha(tramos):
-    todas, limpias = _palabras_limpias(tramos)
-    return len(todas) >= 5 and len(limpias) / len(todas) >= 0.75 and mean(map(len, todas)) >= 3
-
-
-def _puntaje(tramos):
-    return sum(len(p) for p in _palabras_limpias(tramos)[1] if len(p) >= 3)
 
 
 def leer(imagen):
@@ -106,17 +107,43 @@ def leer(imagen):
 
 
 def _leer_tramos(imagen):
+    global idioma_actual
+    tramos = _leer_en(imagen, idioma_actual)
+    if idioma_elegido == "auto":
+        # Con lo leído se reconoce el idioma. Si es otro, se lee de nuevo con el suyo, y esa
+        # lectura vale solo si confirma que era ese.
+        propio = _idioma_de(tramos)
+        if propio and propio != idioma_actual:
+            otros = _leer_en(imagen, propio)
+            if _idioma_de(otros) == propio:
+                idioma_actual, tramos = propio, otros
+    if tramos:
+        idiomas_leidos.add(idioma_actual)
+    return tramos
+
+
+def _idioma_de(tramos):
+    return idiomas.reconocer(" ".join(t.texto for t in tramos))
+
+
+def _leer_en(imagen, idioma):
+    if idioma == "spa" and motor_de_windows():
+        return _leer_con_windows(imagen)
+    return lector_tesseract.leer_tramos(imagen, idioma)
+
+
+def _leer_con_windows(imagen):
     tramos, angulo = _reconocer(imagen)
     if not tramos and max(imagen.size) < 2000:
         imagen = _ajustar(imagen, 2)  # quizá la letra es demasiado chica
         tramos, angulo = _reconocer(imagen)
-    if not _parece_derecha(tramos):
+    if not parece_derecha(tramos):
         # Hoja girada o de cabeza: el motor no se da cuenta. Se prueban las cuatro posiciones.
         opciones = [(imagen, tramos, angulo)]
         for giro in (Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_270, Image.Transpose.ROTATE_180):
             girada = imagen.transpose(giro)
             opciones.append((girada, *_reconocer(girada)))
-        imagen, tramos, angulo = max(opciones, key=lambda o: _puntaje(o[1]))
+        imagen, tramos, angulo = max(opciones, key=lambda o: puntaje(o[1]))
     if not tramos:
         return []
 
@@ -127,7 +154,7 @@ def _leer_tramos(imagen):
         if torcida:
             imagen = imagen.rotate(angulo, Image.Resampling.BICUBIC, expand=True, fillcolor=255)
         mejorados, _ = _reconocer(_ajustar(imagen, max(1, escala)))
-        if _puntaje(mejorados) >= 0.9 * _puntaje(tramos):
+        if puntaje(mejorados) >= 0.9 * puntaje(tramos):
             return mejorados
     return tramos
 

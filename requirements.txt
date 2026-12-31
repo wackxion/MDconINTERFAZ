@@ -2,7 +2,9 @@ markitdown[pdf,docx,pptx,xlsx,xls,outlook]
 flask>=3.1
 waitress>=3.0
 pywebview>=6.2
-# OCR de Windows para fotos y PDF escaneados
+# OCR para fotos y PDF escaneados: el de Windows y Tesseract
+tesserocr>=2.13
+numpy
 pillow
 pillow-heif
 pypdfium2
